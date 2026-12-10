@@ -6,6 +6,26 @@
 
 ---
 
+## Pipeline
+
+```mermaid
+flowchart TD
+    A["Input: STARsolo SJ/raw, AnnData, or sparse (K, N)"]
+    B["LSV Construction & Validation (0 ≤ K ≤ N, no imputation)"]
+    C["Unsupervised Event Filtering (min cells, PSI bounds)"]
+    D["Observed-Only Masked Binomial MF (Cholesky IRLS, Fisher L2)"]
+    E["Batch Regression & L2 Cosine Normalization"]
+    F["kNN Graph → Leiden Clusters, UMAP & t-SNE"]
+    G["Output: AnnData (.h5ad) & Donor-Paired ΔPSI (.tsv)"]
+    N["Constant-PSI Null Audit (same mask N → PASS / FAIL)"]
+
+    A --> B --> C --> D --> E --> F --> G
+    C -.-> N
+    D -.-> N
+```
+
+---
+
 ## Why `sc-psi-clust`?
 
 Standard single-cell dimensionality reduction (`log1p + PCA` or imputed-PSI `PCA`) severely leaks gene expression into splicing embeddings through two mechanisms:

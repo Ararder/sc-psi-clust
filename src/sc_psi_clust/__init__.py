@@ -12,7 +12,9 @@ Public submodules follow Scanpy / scverse conventions:
 
 from __future__ import annotations
 
-from . import audit, io, plotting as pl, preprocessing as pp
+from . import audit, io
+from . import plotting as pl
+from . import preprocessing as pp
 from ._data import DEFAULT_K_LAYER, DEFAULT_N_LAYER, make_splicing_anndata, validate_kn
 from .clustering import (
     compute_knn_from_embedding,

@@ -29,6 +29,7 @@ import anndata as ad
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
+
 from ._data import DEFAULT_K_LAYER, DEFAULT_N_LAYER, get_kn_layers
 from ._kernels import (
     csr_to_csc_aligned_numba,
@@ -51,9 +52,9 @@ def randomized_svd_linop(
     """Halko-Martinsson-Tropp randomized SVD directly on any SciPy LinearOperator (zero densification)."""
     n_rows, n_cols = linop.shape
     rank = min(int(n_components), max(min(n_rows, n_cols) - 1, 1))
-    l = min(rank + int(n_oversamples), min(n_rows, n_cols))
+    sketch_dim = min(rank + int(n_oversamples), min(n_rows, n_cols))
     rng = np.random.default_rng(seed)
-    Omega = rng.standard_normal((n_cols, l)).astype(np.float32)
+    Omega = rng.standard_normal((n_cols, sketch_dim)).astype(np.float32)
     Y = linop.matmat(Omega).astype(np.float32)
     Q, _ = np.linalg.qr(Y, mode="reduced")
     for _ in range(int(n_iter)):

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import scipy.sparse as sp
-
 import sc_psi_clust as spc
 from test_zero_leakage import make_confounded_synthetic_dataset
 

@@ -20,7 +20,6 @@ import numba as nb
 import numpy as np
 import scipy.sparse as sp
 
-
 # ---------------------------------------------------------------------------
 # Scalar & SPD Cholesky primitives (zero heap allocations inside prange!)
 # ---------------------------------------------------------------------------
@@ -314,8 +313,8 @@ def update_U_irls_cholesky(
 
         for j in range(rank):
             g[j] = -lam_u * U[c, j]
-            for l in range(j):
-                H[j, l] = 0.0
+            for m in range(j):
+                H[j, m] = 0.0
             H[j, j] = lam_u
 
         for p in range(s, e_end):
@@ -334,8 +333,8 @@ def update_U_irls_cholesky(
                 vj = V[ev, j]
                 g[j] += resid * vj
                 wvj = w * vj
-                for l in range(j + 1):
-                    H[j, l] += wvj * V[ev, l]
+                for m in range(j + 1):
+                    H[j, m] += wvj * V[ev, m]
 
         _cholesky_solve_spd(H, g, delta, rank)
 
@@ -394,14 +393,14 @@ def update_V_mu_irls_cholesky(
             for j in range(rank):
                 g[j + 1] = -lam_v * V[ev, j]
                 H[j + 1, 0] = 0.0
-                for l in range(j):
-                    H[j + 1, l + 1] = 0.0
+                for m in range(j):
+                    H[j + 1, m + 1] = 0.0
                 H[j + 1, j + 1] = lam_v
         else:
             for j in range(rank):
                 g[j] = -lam_v * V[ev, j]
-                for l in range(j):
-                    H[j, l] = 0.0
+                for m in range(j):
+                    H[j, m] = 0.0
                 H[j, j] = lam_v
 
         for p in range(s, e_end):
@@ -425,15 +424,15 @@ def update_V_mu_irls_cholesky(
                     g[j + 1] += resid * uj
                     wuj = w * uj
                     H[j + 1, 0] += wuj
-                    for l in range(j + 1):
-                        H[j + 1, l + 1] += wuj * U[c, l]
+                    for m in range(j + 1):
+                        H[j + 1, m + 1] += wuj * U[c, m]
             else:
                 for j in range(rank):
                     uj = U[c, j]
                     g[j] += resid * uj
                     wuj = w * uj
-                    for l in range(j + 1):
-                        H[j, l] += wuj * U[c, l]
+                    for m in range(j + 1):
+                        H[j, m] += wuj * U[c, m]
 
         _cholesky_solve_spd(H, g, delta, dim)
 

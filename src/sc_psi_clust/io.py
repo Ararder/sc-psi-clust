@@ -20,7 +20,7 @@ import bisect
 import gzip
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import anndata as ad
 import numpy as np
@@ -34,7 +34,6 @@ from ._data import (
     make_splicing_anndata,
     validate_kn,
 )
-
 
 # ---------------------------------------------------------------------------
 # 1. Generic (K, N) / AnnData / Bundle I/O

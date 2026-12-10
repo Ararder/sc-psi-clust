@@ -24,7 +24,6 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
-
 DEFAULT_K_LAYER = "K"
 DEFAULT_N_LAYER = "N"
 

@@ -11,6 +11,8 @@ from . import audit as audit_mod
 from . import clustering as tl
 from . import factorization as fac
 from . import io as io_mod
+from . import markers as markers_mod
+from . import plotting as pl_mod
 from . import preprocessing as pp
 
 
@@ -61,6 +63,26 @@ def _build_parser() -> argparse.ArgumentParser:
     p_dp.add_argument("--min-reads", type=float, default=10.0)
     p_dp.add_argument("--min-donors", type=int, default=5)
     p_dp.add_argument("--out", required=True, help="Output TSV path.")
+
+    # 5. markers
+    p_mk = sub.add_parser("markers", help="Find top differentiating splice sites across cell types or clusters.")
+    p_mk.add_argument("--input", required=True, help="Input splicing .h5ad file.")
+    p_mk.add_argument("--group-key", required=True, help="obs column defining cell types or clusters.")
+    p_mk.add_argument("--donor-key", default=None, help="Optional obs column for donor biological replicates.")
+    p_mk.add_argument("--groups", nargs="*", default=None, help="Optional subset of groups to test.")
+    p_mk.add_argument("--reference", default="rest", help="'rest', 'pairwise', or specific reference group name.")
+    p_mk.add_argument("--method", choices=["auto", "donor_paired", "donor_welch", "cell_welch"], default="auto")
+    p_mk.add_argument("--fallback-rare", action="store_true", help="Allow observed-only cell Welch fallback for rare groups (<min-donors).")
+    p_mk.add_argument("--min-reads", type=float, default=10.0)
+    p_mk.add_argument("--min-donors", type=int, default=5)
+    p_mk.add_argument("--min-abs-dpsi", type=float, default=0.10)
+    p_mk.add_argument("--max-fdr", type=float, default=0.05)
+    p_mk.add_argument("--top-n", type=int, default=None, help="Keep top N markers per contrast.")
+    p_mk.add_argument("--sort-by", choices=["score", "abs_dpsi", "fdr", "stat", "specificity"], default="score")
+    p_mk.add_argument("--no-dedup-lsv", action="store_true", help="Keep all junctions per multi-way LSV cluster.")
+    p_mk.add_argument("--out", required=True, help="Output TSV path.")
+    p_mk.add_argument("--plot", default=None, help="Optional path to save observed-only splice marker dotplot.")
+    p_mk.add_argument("--plot-top-n", type=int, default=4, help="Top markers per group to show in dotplot.")
 
     return p
 
@@ -131,6 +153,40 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         out_p.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(out_p, sep="\t", index=False)
         print(f"[sc-psi-clust] Wrote {len(df)} donor-paired splicing events -> {out_p}")
+        return 0
+
+    if args.command == "markers":
+        adata = io_mod.read_h5ad(args.input)
+        df = markers_mod.find_splice_markers(
+            adata,
+            group_key=args.group_key,
+            donor_key=args.donor_key,
+            groups=args.groups,
+            reference=args.reference,
+            method=args.method,
+            fallback_rare_groups=args.fallback_rare,
+            min_reads_per_donor=args.min_reads,
+            min_donors=args.min_donors,
+            min_abs_dpsi=args.min_abs_dpsi,
+            max_fdr=args.max_fdr,
+            deduplicate_lsv=not args.no_dedup_lsv,
+            top_n=args.top_n,
+            sort_by=args.sort_by,
+        )
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(out_p, sep="\t", index=False)
+        print(f"[sc-psi-clust] Wrote {len(df)} splice markers across {df['group'].nunique() if len(df) else 0} groups -> {out_p}")
+        if args.plot and len(df) > 0:
+            pl_mod.splice_markers(
+                adata,
+                group_key=args.group_key,
+                markers=df,
+                top_n=args.plot_top_n,
+                groups=args.groups,
+                save=args.plot,
+            )
+            print(f"[sc-psi-clust] Saved marker dotplot -> {args.plot}")
         return 0
 
     return 1

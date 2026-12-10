@@ -61,3 +61,18 @@ def test_cli_cluster_audit_dpsi_end_to_end(tmp_path: Path):
     ])
     assert rc_dp == 0
     assert dpsi_tsv.exists()
+
+    markers_tsv = tmp_path / "markers.tsv"
+    rc_mk = cli_main([
+        "markers",
+        "--input", str(in_h5ad),
+        "--group-key", "cell_type",
+        "--donor-key", "donor_id",
+        "--min-reads", "5",
+        "--min-donors", "4",
+        "--top-n", "5",
+        "--out", str(markers_tsv),
+    ])
+    assert rc_mk == 0
+    assert markers_tsv.exists()
+    assert len(markers_tsv.read_text().splitlines()) > 5

@@ -38,6 +38,7 @@ Standard single-cell dimensionality reduction (`log1p + PCA` or imputed-PSI `PCA
 - **Explicit Per-Event Host-Expression GLM Offset (`tl.fit_event_glm_offsets`)**: Subtracts per-cell host-gene expression and technical covariates inside a per-event Binomial GLM offset **before** factorization.
 - **Memory-Bounded Zero-Imputation Masked Pairwise Exact-Z (`tl.masked_pairwise_knn`)**: Variance-stabilized $Z = (AA^\top)/\sqrt{A^2(A^2)^\top}$ strictly on jointly observed events via row-tiled BLAS ($O(N \cdot \text{tile})$ memory).
 - **Automated Constant-PSI Null Audit (`audit.null_leakage_audit`)**: Simulates matched Binomial, Beta-Binomial, or Multinomial Constant-PSI Nulls sharing the **exact coverage and missingness matrix $N$** (zero differential splicing) and returns an explicit `PASS / FAIL` verdict.
+- **Differential Splice-Site Marker Finder (`tl.find_splice_markers`, `pl.splice_markers`)**: Scanpy/Seurat-style `FindAllMarkers` for splicing — vectorized donor-paired (cell types) or unpaired donor-Welch (case–control) pseudobulk inference with observed-only `cell_welch` fallback for rare cell types, LSV deduplication, cell-type specificity margins (`dpsi_vs_closest`), and matched host-gene `log2FC` guards (`is_pure_splicing_marker`).
 - **Donor-Level Pseudobulk $\Delta\text{PSI}$ (`tl.donor_dpsi`)**: Vectorized donor-paired differential splicing treating donors (never cells) as biological replicates.
 
 ---
@@ -117,10 +118,18 @@ report = spc.audit.null_leakage_audit(
 )
 print(report.summary())
 
-# 6. Donor-level pseudobulk dPSI markers (no cell-level pseudoreplication)
-markers = spc.tl.donor_dpsi(adata, group_key="leiden", donor_key="donor_id", group_a="0")
+# 6. Find top differentiating splice sites across cell types or clusters (donor-level, LSV-deduped)
+markers = spc.tl.find_splice_markers(
+    adata,
+    group_key="cell_type",
+    donor_key="donor_id",
+    reference="rest",        # or "pairwise", or a specific reference group e.g. "excitatory"
+    deduplicate_lsv=True,
+)
+# Plot observed-only splice marker dotplot (color = mean PSI, size = % cells with N > 0)
+spc.pl.splice_markers(adata, group_key="cell_type", markers=markers, top_n=4, save="splice_markers.png")
 
-# 7. Plot and save standard AnnData
+# 7. Plot embeddings/audit and save standard AnnData
 spc.pl.embedding(adata, basis="umap", color=["leiden", "cell_type"], save="splicing_umap.png")
 spc.pl.leakage_audit(report, save="leakage_audit.png")
 spc.io.write_h5ad(adata, "splicing_clustered.h5ad")
@@ -133,6 +142,7 @@ sc-psi-clust build-starsolo --internal-sj SJ/raw --gtf gencode.gtf --out splicin
 sc-psi-clust cluster --input splicing.h5ad --batch-keys donor_id plate_id --with-tsne --out clustered.h5ad
 sc-psi-clust audit --input splicing.h5ad --labels-key cell_type --null-model beta_binomial --json-out audit.json
 sc-psi-clust dpsi --input clustered.h5ad --group-key leiden --donor-key donor_id --group-a 0 --out dpsi.tsv
+sc-psi-clust markers --input clustered.h5ad --group-key cell_type --donor-key donor_id --top-n 20 --out markers.tsv --plot markers_dotplot.png
 ```
 
 ---

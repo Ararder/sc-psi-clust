@@ -39,6 +39,7 @@ from .factorization import (
     regress_covariates,
     row_l2_normalize,
 )
+from .markers import find_splice_markers, get_splice_markers
 
 
 class _ToolsNamespace:
@@ -58,6 +59,8 @@ class _ToolsNamespace:
     cross_donor_cv = staticmethod(cross_donor_cv)
     evaluate_clustering = staticmethod(evaluate_clustering)
     donor_dpsi = staticmethod(donor_dpsi)
+    find_splice_markers = staticmethod(find_splice_markers)
+    get_splice_markers = staticmethod(get_splice_markers)
     compute_knn_from_embedding = staticmethod(compute_knn_from_embedding)
     knn_to_igraph_and_sparse = staticmethod(knn_to_igraph_and_sparse)
     knn_purity = staticmethod(knn_purity)
@@ -91,6 +94,8 @@ __all__ = [
     "umap",
     "tsne",
     "donor_dpsi",
+    "find_splice_markers",
+    "get_splice_markers",
     "cross_donor_cv",
     "evaluate_clustering",
 ]

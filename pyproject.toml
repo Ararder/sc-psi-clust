@@ -69,9 +69,9 @@ dev = [
 sc-psi-clust = "sc_psi_clust.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ararder/sc-psi-clust"
-Repository = "https://github.com/ararder/sc-psi-clust"
-Issues = "https://github.com/ararder/sc-psi-clust/issues"
+Homepage = "https://github.com/Ararder/sc-psi-clust"
+Repository = "https://github.com/Ararder/sc-psi-clust"
+Issues = "https://github.com/Ararder/sc-psi-clust/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

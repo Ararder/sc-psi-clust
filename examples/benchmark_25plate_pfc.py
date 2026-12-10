@@ -20,8 +20,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import sc_psi_clust as spc
 import scipy.sparse as sp
+
+import sc_psi_clust as spc
 
 BUNDLE_DIR = Path("/mnt/nvme/home/arvid/neon-ss3x/data/processed/splicing_celltype_clustering")
 INTERNAL_SJ_DIR = Path(

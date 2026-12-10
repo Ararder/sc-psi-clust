@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import numpy as np
-import sc_psi_clust as spc
 from test_zero_leakage import make_confounded_synthetic_dataset
+
+import sc_psi_clust as spc
 
 
 def test_masked_mf_clustering_umap_tsne_and_lodo():

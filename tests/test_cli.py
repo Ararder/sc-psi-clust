@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from test_zero_leakage import make_confounded_synthetic_dataset
+
 import sc_psi_clust as spc
 from sc_psi_clust.cli import main as cli_main
-from test_zero_leakage import make_confounded_synthetic_dataset
 
 
 def test_cli_cluster_audit_dpsi_end_to_end(tmp_path: Path):

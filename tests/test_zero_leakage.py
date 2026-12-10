@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import sc_psi_clust as spc
 import scipy.sparse as sp
+
+import sc_psi_clust as spc
 
 
 def make_confounded_synthetic_dataset(

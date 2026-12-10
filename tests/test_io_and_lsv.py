@@ -5,8 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-import sc_psi_clust as spc
 import scipy.sparse as sp
+
+import sc_psi_clust as spc
 
 
 def _write_synthetic_starsolo(root: Path, n_cells: int = 80, seed: int = 0) -> tuple[Path, Path, Path]:
